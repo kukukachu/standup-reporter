@@ -47,6 +47,46 @@ async function sendSlackSummary(summary) {
   console.log("Standup summary sent to Slack.");
 }
 
+// Sends a "no tickets" notice so you can tell the script ran successfully
+// but had nothing to report, rather than seeing silence in the channel.
+async function sendSlackNoTickets() {
+  const webhookUrl = process.env.SLACK_WEBHOOK_URL;
+
+  const now = new Date();
+  const date = `${now.getMonth() + 1}/${now.getDate()}/${String(now.getFullYear()).slice(-2)}`;
+
+  const payload = {
+    blocks: [
+      {
+        type: "header",
+        text: {
+          type: "plain_text",
+          text: `Daily Standup Report - ${date}`,
+        },
+      },
+      {
+        type: "section",
+        text: {
+          type: "mrkdwn",
+          text: "No Linear tickets were updated in the last 24 hours.",
+        },
+      },
+    ],
+  };
+
+  const response = await fetch(webhookUrl, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+
+  if (!response.ok) {
+    throw new Error(`Slack webhook failed with status ${response.status}`);
+  }
+
+  console.log("No-tickets notice sent to Slack.");
+}
+
 // Sends an error alert to Slack when the script fails.
 // Kept separate from sendSlackSummary so it can be called independently
 // in the catch block, even if the main flow never completed.
@@ -89,4 +129,4 @@ async function sendSlackError(errorMessage) {
   }
 }
 
-export { sendSlackSummary, sendSlackError };
+export { sendSlackSummary, sendSlackNoTickets, sendSlackError };

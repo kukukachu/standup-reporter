@@ -6,6 +6,7 @@ vi.mock("../src/linear.js", () => ({ getRecentTickets: vi.fn() }));
 vi.mock("../src/claude.js", () => ({ generateStandupSummary: vi.fn() }));
 vi.mock("../src/slack.js", () => ({
   sendSlackSummary: vi.fn(),
+  sendSlackNoTickets: vi.fn(),
   sendSlackError: vi.fn(),
 }));
 vi.mock("../src/logger.js", () => ({ createLogger: vi.fn() }));
@@ -13,7 +14,7 @@ vi.mock("../src/logger.js", () => ({ createLogger: vi.fn() }));
 import { run } from "../index.js";
 import { getRecentTickets } from "../src/linear.js";
 import { generateStandupSummary } from "../src/claude.js";
-import { sendSlackSummary, sendSlackError } from "../src/slack.js";
+import { sendSlackSummary, sendSlackNoTickets, sendSlackError } from "../src/slack.js";
 import { createLogger } from "../src/logger.js";
 
 // A minimal ticket that passes through the state-resolution loop in main().
@@ -74,12 +75,12 @@ describe("run — failure simulation", () => {
 
   // --- Successful run — error alert should NOT fire ---
 
-  it("does not send an error alert when the run succeeds", async () => {
-    // No tickets → exits early, no error.
+  it("sends a no-tickets notice when there are no recent tickets", async () => {
     getRecentTickets.mockResolvedValue([]);
 
     await run();
 
+    expect(sendSlackNoTickets).toHaveBeenCalledOnce();
     expect(sendSlackError).not.toHaveBeenCalled();
   });
 });

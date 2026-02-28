@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { sendSlackSummary, sendSlackError } from "../src/slack.js";
+import { sendSlackSummary, sendSlackNoTickets, sendSlackError } from "../src/slack.js";
 
 // Mock the global fetch so we never make real HTTP requests in tests.
 // We replace it with a vi.fn() that we control in each test.
@@ -59,6 +59,53 @@ describe("sendSlackSummary", () => {
     mockFetch.mockRejectedValue(new Error("Network error"));
 
     await expect(sendSlackSummary("test")).rejects.toThrow("Network error");
+  });
+});
+
+describe("sendSlackNoTickets", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    process.env.SLACK_WEBHOOK_URL = "https://hooks.slack.com/test";
+  });
+
+  // --- Successful run ---
+
+  it("posts a no-tickets notice to the Slack webhook", async () => {
+    mockFetch.mockResolvedValue({ ok: true });
+
+    await sendSlackNoTickets();
+
+    expect(mockFetch).toHaveBeenCalledOnce();
+    expect(mockFetch).toHaveBeenCalledWith(
+      "https://hooks.slack.com/test",
+      expect.objectContaining({ method: "POST" })
+    );
+  });
+
+  it("includes the date in the header", async () => {
+    mockFetch.mockResolvedValue({ ok: true });
+
+    await sendSlackNoTickets();
+
+    const body = JSON.parse(mockFetch.mock.calls[0][1].body);
+    expect(body.blocks[0].text.text).toMatch(/Daily Standup Report - \d{1,2}\/\d{1,2}\/\d{2}/);
+  });
+
+  it("body states that no tickets were updated", async () => {
+    mockFetch.mockResolvedValue({ ok: true });
+
+    await sendSlackNoTickets();
+
+    const body = JSON.parse(mockFetch.mock.calls[0][1].body);
+    expect(body.blocks[1].text.text).toContain("No Linear tickets were updated");
+  });
+
+  // --- Error cases ---
+
+  it("throws if the webhook returns a non-ok response", async () => {
+    mockFetch.mockResolvedValue({ ok: false, status: 400 });
+
+    await expect(sendSlackNoTickets()).rejects.toThrow("400");
   });
 });
 

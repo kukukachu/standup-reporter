@@ -2,7 +2,7 @@ import "dotenv/config";
 import { fileURLToPath } from "url";
 import { getRecentTickets } from "./src/linear.js";
 import { generateStandupSummary } from "./src/claude.js";
-import { sendSlackSummary, sendSlackError } from "./src/slack.js";
+import { sendSlackSummary, sendSlackNoTickets, sendSlackError } from "./src/slack.js";
 import { createLogger } from "./src/logger.js";
 
 async function main() {
@@ -16,7 +16,8 @@ async function main() {
   const tickets = await getRecentTickets();
 
   if (tickets.length === 0) {
-    await logger.log("No tickets updated in the last 24 hours. Exiting.");
+    await logger.log("No tickets updated in the last 24 hours.");
+    await sendSlackNoTickets();
     return;
   }
 
