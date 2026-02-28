@@ -1,0 +1,27 @@
+{
+  "name": "standup-reporter",
+  "version": "1.0.0",
+  "description": "",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "start": "node scheduler.js",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.78.0",
+    "@aws-sdk/client-cloudwatch": "^3.999.0",
+    "@aws-sdk/client-cloudwatch-logs": "^3.999.0",
+    "@aws-sdk/client-sns": "^3.999.0",
+    "@linear/sdk": "^76.0.0",
+    "dotenv": "^17.3.1",
+    "node-cron": "^4.2.1"
+  },
+  "devDependencies": {
+    "vitest": "^2.1.9"
+  }
+}
